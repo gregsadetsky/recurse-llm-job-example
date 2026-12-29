@@ -4,7 +4,14 @@ A tiny GPU job for the Recurse Sparks. Push to a repo set up like this one and G
 builds the job, a Spark (an NVIDIA GB10) runs it, and the result shows up as a check on the commit,
 with whatever the job printed.
 
-The job here (`src/main.rs`) sends a million numbers through a compute shader and checks them all.
+The job here (`src/main.rs`) is written with [pleasant](https://github.com/friendlymatthew/pleasant),
+a Rust library for GPU compute with iterator-style maps and reductions. It sends a million numbers
+through a compute shader and checks them all:
+
+```rust
+let graph = numbers.iter().map(|x| x * 2).map(|x| x + 1).compile()?;
+let output = graph.run()?.to_vec()?;
+```
 
 ## Use it in your own repo
 
