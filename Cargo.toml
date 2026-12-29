@@ -1,0 +1,10 @@
+[package]
+name = "gpu-job-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bytemuck = "1"
+pollster = "0.3"
+wgpu = "31"

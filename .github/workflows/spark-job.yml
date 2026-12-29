@@ -1,0 +1,47 @@
+name: gpu job
+
+# builds the job for arm64 linux, tries it once on a software gpu, and leaves it as a bundle named
+# spark-job. a recurse spark picks the bundle up, runs it on its nvidia gpu and posts the result
+# on the commit as a check named "Spark GPU: gpu job".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04-arm # the sparks are arm64 linux
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Build the bundle (a folder with an executable named "run")
+        run: |
+          cargo +stable build --release --locked
+          mkdir bundle
+          cp target/release/gpu-job-example bundle/run
+
+      - name: Dry run in the container the Spark uses, on a software gpu
+        run: |
+          docker build -q -t spark-job job-container
+          docker build -q -t spark-job-dry-run -f job-container/Dockerfile.dry-run job-container
+          chmod -R a+rX bundle
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --user 65534:65534 \
+            --memory 2g --memory-swap 2g --pids-limit 256 \
+            --tmpfs /tmp:size=64m -e HOME=/tmp -e XDG_RUNTIME_DIR=/tmp \
+            -v "$PWD/bundle:/job:ro" -w /tmp spark-job-dry-run /job/run
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: spark-job
+          path: bundle/
+          retention-days: 3

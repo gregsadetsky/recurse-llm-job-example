@@ -1,0 +1,4 @@
+# the job container plus mesa's software vulkan driver (lavapipe), to try a bundle where there is
+# no nvidia gpu: github actions, a laptop. build job-container/Dockerfile as "spark-job" first.
+FROM spark-job
+RUN apt-get update && apt-get install -y --no-install-recommends mesa-vulkan-drivers && rm -rf /var/lib/apt/lists/*
