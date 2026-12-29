@@ -29,7 +29,7 @@ let output = graph.run()?.to_vec()?;
   Exit code 0 is a pass. What it prints is the report.
 - It gets the GPU through Vulkan, and nothing else: no network, no disk to write to except a small
   `/tmp`. There is no Python in the container, so bring what you need in the bundle.
-- Limits: 5 minutes, 2 GB of memory, 2 GB of GPU memory. Jobs run one at a time for everyone.
+- Limits: 10 minutes, 2 GB of memory, 2 GB of GPU memory. Jobs run one at a time for everyone.
 - Only builds of the repo's own branches run, not pull requests from forks.
 
 ## Try it before the Spark does
